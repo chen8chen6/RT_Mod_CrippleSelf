@@ -10,17 +10,22 @@ using UnityModManagerNet;
 
 namespace CrippleSelf
 {
+#if DEBUG
+    [EnableReloading]
+#endif
     static class Main
     {
         public static Settings? Settings;
         public static bool Enabled;
         public static Localization ModLocalization;
+        private static Harmony m_hm;
 
         static bool Load(UnityModManager.ModEntry modEntry)
         {
             modEntry.OnToggle = OnToggle;
             modEntry.OnGUI = OnGUI;
             modEntry.OnSaveGUI = OnSaveGUI;
+            modEntry.OnUnload = Unload;
 
             Main.Settings = Settings.Load<Settings>(modEntry);
             Logger.SetLogger(modEntry.Logger);      //Use UMM logger as mod logger
@@ -28,9 +33,9 @@ namespace CrippleSelf
             ModLocalization = new Localization();
             ModLocalization.Start(LocalizationManager.Instance, modEntry.Path);
 
-            var harmony = new Harmony(modEntry.Info.Id);
-            harmony.PatchAll(Assembly.GetExecutingAssembly());
-            foreach (var patchedMethod in harmony.GetPatchedMethods())
+            m_hm = new Harmony(modEntry.Info.Id);
+            m_hm.PatchAll(Assembly.GetExecutingAssembly());
+            foreach (var patchedMethod in m_hm.GetPatchedMethods())
                 Logger.Info($"Method patched: {patchedMethod}");
 
             EventBus.Subscribe(new PartyGrant());   //Add CrippleSelf ability on savedata loaded
@@ -54,17 +59,22 @@ namespace CrippleSelf
             GUILayout.Label("Traumas to apply:", GUILayout.ExpandWidth(false));
             GUILayout.EndHorizontal();
 
-            DrawTraumaOption(AssetID.Trauma.BROKEN_RIBS,        ref Settings.IsToApply_BrokenRibs);
-            DrawTraumaOption(AssetID.Trauma.CONCUSSION,         ref Settings.IsToApply_Concussion);
-            DrawTraumaOption(AssetID.Trauma.CRIPPLED_ARM_LEFT,  ref Settings.IsToApply_CrippledArm_Left);
-            DrawTraumaOption(AssetID.Trauma.CRIPPLED_ARM_RIGHT, ref Settings.IsToApply_CrippledArm_Right);
-            DrawTraumaOption(AssetID.Trauma.CRIPPLED_LEG,       ref Settings.IsToApply_CrippledLeg);
-            DrawTraumaOption(AssetID.Trauma.NEUROGENIC_SHOCK,   ref Settings.IsToApply_NeurogenicShock);
+            var idList = TraumaManager.GetAllTraumas();     //TODO: static cache
+            var boolList = TraumaManager.GetEnableListRef();
+            for (int i = 0; i < idList.Count & i < boolList.Length; ++i)
+                DrawTraumaOption(idList[i], ref boolList[i]);
         }
 
         static void OnSaveGUI(UnityModManager.ModEntry modEntry)
         {
             Settings.Save(modEntry);
+        }
+
+        static bool Unload(UnityModManager.ModEntry modEntry)
+        {
+            if (null != m_hm)
+                m_hm.UnpatchAll();
+            return true;
         }
 
         private static void DrawTraumaOption(string id, ref bool option)

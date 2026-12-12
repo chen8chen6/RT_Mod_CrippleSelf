@@ -4,6 +4,9 @@ namespace CrippleSelf
 {
     public class Settings : UnityModManager.ModSettings
     {
+        public const int MASK_DEF = -1;
+
+        //Since V1.2.0, these 6 variables are merged into IsToApply_Mask and used only for importing old ver settings
         public bool IsToApply_BrokenRibs = true;
         public bool IsToApply_Concussion = true;
         public bool IsToApply_CrippledArm_Left = false;
@@ -11,37 +14,18 @@ namespace CrippleSelf
         public bool IsToApply_CrippledLeg = true;
         public bool IsToApply_NeurogenicShock = true;
 
+        public int IsToApply_Mask = MASK_DEF;   //bit[i] = isEnabled[Trauma[i]]
+
         public override void Save(UnityModManager.ModEntry modEntry)
         {
+            IsToApply_Mask = TraumaManager.GetEnabledInt();
             Save(this, modEntry);
-        }
-
-        public bool[] GetIsToApply()
-        {
-            //Order must be same as AssetID.ALL_TRAUMAS
-            return
-            [
-                IsToApply_BrokenRibs,
-                IsToApply_Concussion,
-                IsToApply_CrippledArm_Left,
-                IsToApply_CrippledArm_Right,
-                IsToApply_CrippledLeg,
-                IsToApply_NeurogenicShock,
-            ];
         }
 
         public int GetHash()
         {
-            int res = 0;
-            int mask = 1;
-            var optionList = GetIsToApply();
-            foreach (bool isToApply in optionList)
-            {
-                if (isToApply)
-                    res += mask;
-                mask *= 2;
-            }
-            return res;
+            return TraumaManager.GetEnabledInt();
         }
+
     }
 }

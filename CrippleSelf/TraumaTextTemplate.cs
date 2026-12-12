@@ -21,21 +21,18 @@ namespace CrippleSelf
                 return m_cachedResult;
             }
 
-            var isToApply = Main.Settings.GetIsToApply();
-            var traumaList = AssetID.ALL_TRAUMAS;
+            var traumaList = TraumaManager.GetTraumasToApply();
             string separator = parameters.Count > 0 ? parameters[0] : ", ";
             string res = null;
 
             //Dynamically generate ability description
-            for (int i = 0; i < isToApply.Length; ++i)
+            foreach (var traumaId in traumaList)
             {
-                if (isToApply[i])
-                {
-                    if (null != res)
-                        res += separator;
-                    string name = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(traumaList[i]).Name;
-                    res += $"<b><color=#272F6C><link=\"f:{traumaList[i]}\">{name}</link></color></b>";
-                }
+                if (null != res)
+                    res += separator;
+
+                string name = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(traumaId).Name;
+                res += $"<b><color=#272F6C><link=\"f:{traumaId}\">{name}</link></color></b>";
             }
 
             //Cache result

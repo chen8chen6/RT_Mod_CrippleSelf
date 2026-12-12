@@ -88,7 +88,7 @@ namespace CrippleSelf
                 BlueprintFeature woundedBeast = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(AssetID.Feature.WOUNDED_BEAST);
                 if (null == facingTheEnd || null == woundedBeast)
                 {
-                    Logger.Error($"Feature found: FacingTheEnd[{AssetID.Feature.FACING_THE_END}] or WoundedBeast[{AssetID.Feature.WOUNDED_BEAST}]");
+                    Logger.Info($"Feature found: FacingTheEnd[{AssetID.Feature.FACING_THE_END}] or WoundedBeast[{AssetID.Feature.WOUNDED_BEAST}]");
                     break;
                 }
 

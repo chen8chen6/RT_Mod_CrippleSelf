@@ -72,29 +72,25 @@ namespace CrippleSelf
                 Actions = [
                     RemoveBuff(AssetID.Trauma.TRAUMA_RANK),
                     RankUpTraumaBuff(),     //After this action, caster has unknown num of traumas
-                    RemoveBuff(AssetID.Trauma.BROKEN_RIBS),
-                    RemoveBuff(AssetID.Trauma.CONCUSSION),
-                    RemoveBuff(AssetID.Trauma.CRIPPLED_ARM_LEFT),
-                    RemoveBuff(AssetID.Trauma.CRIPPLED_ARM_RIGHT),
-                    RemoveBuff(AssetID.Trauma.CRIPPLED_LEG),
-                    RemoveBuff(AssetID.Trauma.NEUROGENIC_SHOCK),
+                    RemoveTraumas(),
                     ApplySelectedTraumas(),
                 ]
             };
         }
 
-        private static Mod_CrippleSelf_RankUpTrauma RankUpTraumaBuff()
+        private static ContextActionApplyBuff RankUpTraumaBuff()
         {
             BlueprintBuff TraumaCntBuff = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(AssetID.Trauma.TRAUMA_RANK);
             if (null == TraumaCntBuff)
                 return null;
 
-            return new Mod_CrippleSelf_RankUpTrauma()
+            int traumaCnt = TraumaManager.GetTraumasToApply().Count;
+            return new ContextActionApplyBuff()
             {
                 m_Buff = TraumaCntBuff.ToReference<BlueprintBuffReference>(),
                 BuffEndCondition = Kingmaker.UnitLogic.Buffs.BuffEndCondition.RemainAfterCombat,
                 Permanent = true,
-                //Ranks = TraumaCntBuff.MaxRank,    //Ranks val set in RunAction() in runtime
+                Ranks = (traumaCnt < TraumaCntBuff.MaxRank) ? traumaCnt : TraumaCntBuff.MaxRank,
             };
         }
 
@@ -103,6 +99,11 @@ namespace CrippleSelf
             BlueprintBuff buff = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(buffGuid);
             var buffRef = buff?.ToReference<BlueprintBuffReference>();
             return new ContextActionRemoveBuff() { m_Buff = buffRef };
+        }
+
+        private static Mod_CrippleSelf_RemoveTraumas RemoveTraumas()
+        {
+            return new Mod_CrippleSelf_RemoveTraumas();
         }
 
         private static Mod_CrippleSelf_ApplySelectedTraumas ApplySelectedTraumas()
