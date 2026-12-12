@@ -71,26 +71,24 @@ namespace CrippleSelf
             {
                 Actions = [
                     RemoveBuff(AssetID.Trauma.TRAUMA_RANK),
-                    RankUpTraumaBuff(),     //After this action, caster has unknown num of traumas
-                    RemoveTraumas(),
-                    ApplySelectedTraumas(),
+                    RankUpTraumaBuff(),
                 ]
             };
         }
 
-        private static ContextActionApplyBuff RankUpTraumaBuff()
+        private static Mod_CrippleSelf_TraumaRankUp RankUpTraumaBuff()
         {
             BlueprintBuff TraumaCntBuff = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(AssetID.Trauma.TRAUMA_RANK);
             if (null == TraumaCntBuff)
                 return null;
 
             int traumaCnt = TraumaManager.GetTraumasToApply().Count;
-            return new ContextActionApplyBuff()
+            return new Mod_CrippleSelf_TraumaRankUp()
             {
                 m_Buff = TraumaCntBuff.ToReference<BlueprintBuffReference>(),
                 BuffEndCondition = Kingmaker.UnitLogic.Buffs.BuffEndCondition.RemainAfterCombat,
                 Permanent = true,
-                Ranks = (traumaCnt < TraumaCntBuff.MaxRank) ? traumaCnt : TraumaCntBuff.MaxRank,
+                Ranks = Math.Min(traumaCnt, TraumaCntBuff.MaxRank),
             };
         }
 
@@ -99,20 +97,6 @@ namespace CrippleSelf
             BlueprintBuff buff = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(buffGuid);
             var buffRef = buff?.ToReference<BlueprintBuffReference>();
             return new ContextActionRemoveBuff() { m_Buff = buffRef };
-        }
-
-        private static Mod_CrippleSelf_RemoveTraumas RemoveTraumas()
-        {
-            return new Mod_CrippleSelf_RemoveTraumas();
-        }
-
-        private static Mod_CrippleSelf_ApplySelectedTraumas ApplySelectedTraumas()
-        {
-            return new Mod_CrippleSelf_ApplySelectedTraumas()
-            {
-                BuffEndCondition = Kingmaker.UnitLogic.Buffs.BuffEndCondition.RemainAfterCombat,
-                Permanent = true,
-            };
         }
     }
 }

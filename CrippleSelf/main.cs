@@ -56,7 +56,7 @@ namespace CrippleSelf
         {
             GUILayout.BeginHorizontal();
             GUILayout.Space(10);
-            GUILayout.Label("Traumas to apply:", GUILayout.ExpandWidth(false));
+            GUILayout.Label($"Choose Up to {TraumaManager.MaxRank} Traumas to apply:", GUILayout.ExpandWidth(true));
             GUILayout.EndHorizontal();
 
             var idList = TraumaManager.GetAllTraumas();     //TODO: static cache

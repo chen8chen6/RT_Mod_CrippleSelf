@@ -6,7 +6,7 @@ namespace CrippleSelf
 {
     internal class TraumaManager
     {
-
+        public static int MaxRank { get; private set; }
         public static List<string> GetAllTraumas()
         {
             //Logger.Trace("GetAllTraumas");
@@ -51,6 +51,11 @@ namespace CrippleSelf
             return Bools2Int(m_IsEnabledList);
         }
 
+        public static void CheckTraumaEnabledNum()
+        {
+
+        }
+
         private const int TRAUMA_CNT_MAX = 16;
         private static bool m_IsInited = false;
         private static List<string> m_Traumas = [];
@@ -63,7 +68,6 @@ namespace CrippleSelf
             if (m_IsInited) return true;
 
             Logger.Trace("Init");
-            //TODO: Load old setting?
 
             do
             {
@@ -72,6 +76,9 @@ namespace CrippleSelf
                 var traumaBuf = ResourcesLibrary.TryGetBlueprint<BlueprintBuff>(AssetID.Trauma.TRAUMA_RANK);
                 if (null == traumaBuf?.Components)
                     break;
+
+                MaxRank = traumaBuf.MaxRank;
+                Logger.Info($"Max Trauma Rank: {MaxRank}");
 
                 //TraumaBuf.Component[2] as AddRandomUniqueFactOnEachRank
                 AddRandomUniqueFactOnEachRank actOnRankUp = null;
