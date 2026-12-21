@@ -12,6 +12,8 @@ If it doesn't appear in your ability slot, press "C" and check the "feature" tab
 
 Since Version 1.1.3, only units with "Facing the end"(e.g. Kibellah) or "Wounded beast"(e.g. Ulfar) can aquire CrippleSelf ability. 
 
+Since Version 1.2.1, units with trauma relative augmentations also aquire CrippleSelf ability
+
 # Installation:
 
 Method 1:
@@ -55,6 +57,8 @@ MindAttic, Author of the "Overwatch" mod[https://www.nexusmods.com/warhammer40kr
 如果技能栏里没出现的话, 按"C"打开角色页面, 切换到"特性"页面, 在"其它"项里就能找到了. 就在"英雄壮举"和"背水一战"旁边.
 
 1.1.3版本开始, 只有学会 "面对终结" 或者 "困兽犹斗" 的角色 (比如绮贝拉和乌尔法) 才会获取这个技能
+
+1.2.1版本开始, 装备创伤相关植入物的角色也会获取这个技能
 
 # 安装:
 
