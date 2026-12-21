@@ -17,6 +17,10 @@
         {
             public const string FACING_THE_END  = "2b2f1b1ed2784eb78b4d3a6f5a9f7df5";   //ReaperTalent4Feature
             public const string WOUNDED_BEAST   = "6ee56b90ea554830b83d2331bceeb3b8";   //DeathWorld_Talent3
+            public const string AUGMENT_TRAUMA_ASSASSIN = "699a3d6aff944acfbcd915ecab36ab4a";   //Augment_Torso_04_Trauma_Assassin_Feature
+            public const string AUGMENT_TRAUMA_FIGHTER  = "0c10fd9857dd46e0a0d41f7e9ad31321";   //Augment_Torso_04_Trauma_Fighter_Feature
+            public const string AUGMENT_TRAUMA_MK1      = "465e8b197e8a485dacc017719522ee11";   //Augment_Torso_04_Trauma_MK_1_Feature
+            public const string AUGMENT_TRAUMA_MK2      = "4b31f1364ad44cb495b94abbfd39b5ff";   //Augment_Torso_04_Trauma_MK_2_Feature
         };
 
         public static class Ability

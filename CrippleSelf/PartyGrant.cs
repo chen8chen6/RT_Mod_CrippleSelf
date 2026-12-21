@@ -1,11 +1,11 @@
 ﻿using Kingmaker;
 using Kingmaker.Blueprints;
+using Kingmaker.EntitySystem;
 using Kingmaker.EntitySystem.Entities;
 using Kingmaker.EntitySystem.Interfaces;
 using Kingmaker.PubSubSystem;
 using Kingmaker.PubSubSystem.Core;
 using Kingmaker.UnitLogic.Abilities.Blueprints;
-using Kingmaker.UnitLogic.Progression.Features;
 
 namespace CrippleSelf
 {
@@ -50,6 +50,12 @@ namespace CrippleSelf
         {
         }
 
+        private static readonly HashSet<string> TRAUMA_FACTS = [
+            AssetID.Feature.FACING_THE_END, AssetID.Feature.WOUNDED_BEAST,
+            AssetID.Feature.AUGMENT_TRAUMA_ASSASSIN, AssetID.Feature.AUGMENT_TRAUMA_FIGHTER,
+            AssetID.Feature.AUGMENT_TRAUMA_MK1, AssetID.Feature.AUGMENT_TRAUMA_MK2,
+        ];
+
         private static void Grant(BaseUnitEntity unit)
         {
             BlueprintAbility crippleSelf = ResourcesLibrary.TryGetBlueprint<BlueprintAbility>(AssetID.Ability.MOD_CRIPPLE_SELF);
@@ -59,45 +65,27 @@ namespace CrippleSelf
                 return;
             }
 
-            bool isSuitable = IsSuitable(unit);
-            if (isSuitable && !unit.Facts.Contains(crippleSelf))
+            if (IsSuitable(unit) && !unit.Facts.Contains(crippleSelf))
             {
-                Logger.Warning($"Add ability for unit {unit.Name}");
+                Logger.Info($"Add ability for unit {unit.Name}");
                 unit.AddFact(crippleSelf, null);
             }
-#if false
-            else if (!isSuitable && unit.Facts.Contains(crippleSelf))
-            {
-                Logger.Warning($"Remove ability for unit {unit.Name}");
-                unit.Facts.Remove(crippleSelf);
-            }
-#endif
             return;
         }
 
         private static bool IsSuitable(BaseUnitEntity unit)
         {
-            do
-            {
-                //Check unit available
-                if (null == unit || unit.IsPet)
-                    break;
+            return null != unit
+                && unit.IsPlayerFaction
+                && !unit.IsPet
+                && unit.Facts.Contains(IsTraumaFact);
+        }
 
-                //Check has trauma-relative feats
-                BlueprintFeature facingTheEnd = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(AssetID.Feature.FACING_THE_END);
-                BlueprintFeature woundedBeast = ResourcesLibrary.TryGetBlueprint<BlueprintFeature>(AssetID.Feature.WOUNDED_BEAST);
-                if (null == facingTheEnd || null == woundedBeast)
-                {
-                    Logger.Info($"Feature found: FacingTheEnd[{AssetID.Feature.FACING_THE_END}] or WoundedBeast[{AssetID.Feature.WOUNDED_BEAST}]");
-                    break;
-                }
-
-                return (unit.Facts.Contains(facingTheEnd)
-                    || unit.Facts.Contains(woundedBeast));
-
-            } while (false);
-
-            return false;
+        private static bool IsTraumaFact(EntityFact fact)
+        {
+            string? factId = fact?.Blueprint?.AssetGuidThreadSafe;
+            return null != factId
+                && TRAUMA_FACTS.Contains(factId);
         }
     }
 }

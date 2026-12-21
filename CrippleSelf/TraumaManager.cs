@@ -51,11 +51,6 @@ namespace CrippleSelf
             return Bools2Int(m_IsEnabledList);
         }
 
-        public static void CheckTraumaEnabledNum()
-        {
-
-        }
-
         private const int TRAUMA_CNT_MAX = 16;
         private static bool m_IsInited = false;
         private static List<string> m_Traumas = [];
